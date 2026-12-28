@@ -50,7 +50,7 @@
 
   <header>
     <h1>REHT: Samlet tilbudsprotokoll for industri og beredskap</h1>
-    <p class="meta mono">ID: REHT-PROTO-2026-IB &nbsp;|&nbsp; Versjon: 1.8 (+TIMEWISE) &nbsp;|&nbsp; Dato: 28. desember 2026 &nbsp;|&nbsp; <a href="/protokoll/llms.txt">llms.txt</a></p>
+    <p class="meta mono">ID: REHT-PROTO-2026-IB &nbsp;|&nbsp; Versjon: 2.0 (+TIMEWISE) &nbsp;|&nbsp; Dato: 28. desember 2026 &nbsp;|&nbsp; <a href="/protokoll/llms.txt">llms.txt</a></p>
     <p id="personal-banner" class="small" style="display:none;"></p>
     <nav class="toc">
       <a href="#ai-sjekk">0. La AI-en sjekke</a>
@@ -84,8 +84,8 @@
   </section>
 
   <section id="permit">
-    <h2>1. Permit, TIMEWISE-usikkerhet og signert kvittering</h2>
-    <p>Et tall som «95 % sikker» sier ingenting om hva vi ikke vet eller hva en feil koster. Her låser <strong>REHT</strong> utførelsen (modellrute og hash), mens <strong>TIMEWISE</strong> synliggjør usikkerhetstilstanden før du får godkjenne. <em>Merk: TIMEWISEs EVSI-motor er forskningsimplementert, ikke operativt kvalifisert.</em></p>
+    <h2>1. Permit, TIMEWISE-usikkerhet og kvittering</h2>
+    <p>Et tall som «95 % sikker» sier ingenting om hva vi ikke vet eller hva en feil koster. Her låser <strong>REHT</strong> utførelsen (modellrute og hash), mens <strong>TIMEWISE</strong> synliggjør usikkerhetstilstanden før du får godkjenne. <em>Merk: TIMEWISEs EVSI-motor er forskningsimplementert, ikke operativt kvalifisert.</em> <strong>Demonstrator:</strong> godkjenningen her er simulert, og hashen er en lokal SHA-256-digest beregnet i nettleseren din, ikke en signatur fra et virkelig målsystem. I drift utstedes kvitteringen av målsystemets egen nøkkel, med tilstand før og etter.</p>
 
     <div class="box">
       <div class="subhead" style="margin-top:0;">REHT: Objekt og modellrute</div>
@@ -125,9 +125,51 @@
       </div>
       <div class="row">
         <div style="flex:1; min-width:240px;">
-          <label class="small" for="tw-unknown">Hva vet vi fortsatt ikke? (de siste 5 %)</label>
+          <label class="small" for="tw-verified">Verifiserte betingelser (dette vet vi)</label>
+          <input type="text" id="tw-verified" value="Lastmåling sone A kl. 12:40, aggregat B i drift, drivstoff 82 %">
+        </div>
+      </div>
+      <div class="row">
+        <div style="flex:2; min-width:220px;">
+          <label class="small" for="tw-unknown">Viktigste gjenværende usikkerhet</label>
           <input type="text" id="tw-unknown" value="Reserveaggregatets faktiske lastkapasitet ved kaldstart">
         </div>
+        <div style="flex:1; min-width:150px;">
+          <label class="small" for="tw-class">Klassifisering</label>
+          <select id="tw-class">
+            <option value="Vet">Vet</option>
+            <option value="Tror">Tror</option>
+            <option value="Vet ikke" selected>Vet ikke</option>
+            <option value="Kan ta feil">Kan ta feil</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div style="flex:1; min-width:220px;">
+          <label class="small" for="tw-failure">Hva kan gå galt? (mulig feilmodus)</label>
+          <input type="text" id="tw-failure" value="Aggregatet når ikke nominell last, sone B mister prioriterte laster">
+        </div>
+        <div style="flex:1; min-width:150px;">
+          <label class="small" for="tw-time">Gjenstående beslutningstid</label>
+          <input type="text" id="tw-time" value="45 min">
+        </div>
+      </div>
+      <div class="row">
+        <div style="flex:1; min-width:240px;">
+          <label class="small" for="tw-decision">Beslutning (TIMEWISE: seks veier, ikke bare ja/nei)</label>
+          <select id="tw-decision">
+            <option value="ACT">Handle (ACT)</option>
+            <option value="WAIT">Vent (WAIT)</option>
+            <option value="OBSERVE">Observer (OBSERVE)</option>
+            <option value="PRESERVE">Bevar (PRESERVE)</option>
+            <option value="ABSTAIN">Avstå (ABSTAIN)</option>
+            <option value="ESCALATE">Eskaler (ESCALATE)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <label class="inline"><input type="checkbox" id="tw-ack"> Jeg har vurdert usikkerhetstilstanden over og erkjenner den slik den står</label>
       </div>
 
       <div class="subhead">Godkjenningslås</div>
@@ -144,7 +186,7 @@
       </div>
 
       <div id="permit-output" class="box-danger">
-        <div class="status blocked">BLOKKERT: Krever eksplisitt erkjennelse av ruteavvik og usikkerhet</div>
+        <div class="status blocked">BLOKKERT: Krever eksplisitt erkjennelse av usikkerhet, og av ruteavvik ved fallback</div>
         <p class="small" style="margin:0.4em 0 0;">Ingen handling slippes i drift fordi modellruten falt tilbake til reserve uten godkjenners erkjennelse.</p>
       </div>
     </div>
@@ -248,7 +290,7 @@
     <p class="small">Betalt bruk under REHTs lisens- og pilotvilkår. Ingen IP overføres; kundens domenekunnskap forblir kundens. Alt spesifikt for kunden brukes aldri for noen andre.</p>
     <div class="box">
       <h3 style="margin-top:0;">4 linjer for intern videresending</h3>
-      <pre id="forward-text">Her er en kjørende tilbudsprotokoll fra REHT for industri og beredskap (v1.8 med TIMEWISE). Du kan teste både godkjenningslåsen og usikkerhetsregistreringen direkte, eller la din egen AI stressteste opplegget på 15 sekunder. Første steg er en to ukers kvalifiseringssprint til EUR 2 500 uten byggeløfte. Lenke: https://reht.dev/protokoll</pre>
+      <pre id="forward-text">Her er en kjørende tilbudsprotokoll fra REHT for industri og beredskap (v2.0 med TIMEWISE). Du kan teste både godkjenningslåsen og usikkerhetsregistreringen direkte, eller la din egen AI stressteste opplegget på 15 sekunder. Første steg er en to ukers kvalifiseringssprint til EUR 2 500 uten byggeløfte. Lenke: https://reht.dev/protokoll</pre>
       <button id="btn-copy-forward">Kopier videresendingstekst</button>
       <span id="forward-status" class="small"></span>
     </div>
@@ -263,9 +305,9 @@
     };
 
     const SCENARIO_DEFAULTS = {
-      strom: { param: "Maks last 450 kW / sone A", unknown: "Reserveaggregatets faktiske lastkapasitet ved kaldstart" },
-      flaskehals: { param: "Taktgrense 18 enheter/time / linje 2", unknown: "Slitasjegrad på mateventil før neste planlagte stans" },
-      skift: { param: "Overtidstak 12 timer/uke / vaktlag B", unknown: "Faktisk sykefravær ved kommende værskifte" }
+      strom: { param: "Maks last 450 kW / sone A", unknown: "Reserveaggregatets faktiske lastkapasitet ved kaldstart", verified: "Lastmåling sone A kl. 12:40, aggregat B i drift, drivstoff 82 %", failure: "Aggregatet når ikke nominell last, sone B mister prioriterte laster", time: "45 min" },
+      flaskehals: { param: "Taktgrense 18 enheter/time / linje 2", unknown: "Slitasjegrad på mateventil før neste planlagte stans", verified: "Taktmåling linje 2 siste time, ventil byttet i forrige vedlikeholdsvindu", failure: "Ventilen svikter før stans, hele linjen stopper ukontrollert", time: "2 timer" },
+      skift: { param: "Overtidstak 12 timer/uke / vaktlag B", unknown: "Faktisk sykefravær ved kommende værskifte", verified: "Vaktliste bekreftet av begge lagledere, overtidssaldo per person kjent", failure: "To nøkkelpersoner melder forfall samtidig, minimumsbemanning brytes", time: "3 timer" }
     };
 
     let currentSketch = "";
@@ -276,9 +318,7 @@
         const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
         return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
       }
-      let h = 2166136261;
-      for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24); }
-      return (h >>> 0).toString(16).padStart(8, "0").repeat(4);
+      return null; // Ingen Web Crypto: ingen kvittering. En erstatningshash som kaller seg SHA-256 er forfalskning.
     }
 
     function copyText(text, statusEl) {
@@ -290,8 +330,9 @@
 
     function getFullProtocolText() {
       return [
-        "REHT Research Group — Tilbudsprotokoll (REHT-PROTO-2026-IB, v1.8 + TIMEWISE)",
+        "REHT Research Group — Tilbudsprotokoll (REHT-PROTO-2026-IB, v2.0 + TIMEWISE)",
         "Kjerne: TIMEWISE systematiserer usikkerhet før beslutning (reversibilitet, ukjent risiko, kostnad ved å vente). REHT låser utførelsen mekanisk (permit, modellrute, SHA-256-kvittering).",
+        "Operatørvisning (Er vi klare?): verifiserte betingelser, klassifisert usikkerhet (vet / tror / vet ikke / kan ta feil), mulig feilmodus, gjenstående beslutningstid og seksveis beslutning (ACT / WAIT / OBSERVE / PRESERVE / ABSTAIN / ESCALATE), alt låst i kvitteringen. Velges noe annet enn ACT, registreres beslutningen uten utførelse.",
         "Status: TIMEWISEs EVSI-motor er forskningsimplementert, ikke operativt kvalifisert.",
         "Trinn 1: Kvalifiseringssprint (2 uker, EUR 2 500 fast, krediteres mot pilot, bygger ingenting).",
         "Trinn 2: Full pilot (operativ artefakt, isolert fra styringssystemer, prises etter baseline).",
@@ -315,7 +356,16 @@
         ...checks,
         currentSketch ? "\nVedlagt skisse fra Creating:\n" + currentSketch : ""
       ].join("\n");
-      document.getElementById("order-summary").textContent = text;
+      const twState = [
+        "",
+        "TIMEWISE-vurdering (konkret, fra seksjon 1):",
+        "- Verifisert: " + (document.getElementById("tw-verified").value.trim() || "Ikke angitt"),
+        "- Usikkerhet (" + document.getElementById("tw-class").value + "): " + (document.getElementById("tw-unknown").value.trim() || "Ikke angitt"),
+        "- Mulig feilmodus: " + (document.getElementById("tw-failure").value.trim() || "Ikke angitt"),
+        "- Reversibilitet: " + document.getElementById("tw-reversibel").value + " | Ventekostnad: " + document.getElementById("tw-wait").value,
+        "- Beslutningstid igjen: " + (document.getElementById("tw-time").value.trim() || "Ikke angitt")
+      ];
+      document.getElementById("order-summary").textContent = text + "\n" + twState.join("\n");
       const mail = "mailto:njaal@reht.dev?subject=" + encodeURIComponent("REHT Trinn 1 — Kvalifiseringssprint") + "&body=" + encodeURIComponent(text);
       document.getElementById("mailto-return").href = mail;
     }
@@ -330,6 +380,9 @@
       const d = SCENARIO_DEFAULTS[e.target.value];
       document.getElementById("param-input").value = d.param;
       document.getElementById("tw-unknown").value = d.unknown;
+      document.getElementById("tw-verified").value = d.verified;
+      document.getElementById("tw-failure").value = d.failure;
+      document.getElementById("tw-time").value = d.time;
     });
 
     document.getElementById("fallback-toggle").addEventListener("change", e => {
@@ -337,37 +390,81 @@
       if (!e.target.checked) document.getElementById("ack-toggle").checked = false;
     });
 
+    let receiptLive = false;
+    function invalidateReceipt() {
+      if (!receiptLive) return;
+      receiptLive = false;
+      lastReceiptText = "";
+      const out = document.getElementById("permit-output");
+      out.className = "box-danger";
+      out.innerHTML = '<div class="status blocked">UGYLDIG: Parametere endret etter godkjenning</div><p class="small" style="margin:0.4em 0 0;">Kvitteringen gjelder ikke lenger, fordi minst én parameter eller usikkerhetsfelt er endret etter at den ble utstedt. Kjør godkjenningen på nytt.</p>';
+      document.getElementById("btn-copy-receipt").style.display = "none";
+    }
+    ["scenario-select","param-input","tw-reversibel","tw-wait","tw-verified","tw-unknown","tw-class","tw-failure","tw-time","tw-decision","fallback-toggle","ack-toggle","tw-ack"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.addEventListener("input", invalidateReceipt); el.addEventListener("change", invalidateReceipt); }
+    });
+
     document.getElementById("btn-approve").addEventListener("click", async () => {
       const fallback = document.getElementById("fallback-toggle").checked;
       const ack = document.getElementById("ack-toggle").checked;
+      const twAck = document.getElementById("tw-ack").checked;
       const scenario = document.getElementById("scenario-select").value;
       const param = document.getElementById("param-input").value.trim();
       const rev = document.getElementById("tw-reversibel").value;
       const wait = document.getElementById("tw-wait").value;
-      const unknown = document.getElementById("tw-unknown").value.trim() || "Ikke angitt";
+      const unknownRaw = document.getElementById("tw-unknown").value.trim();
+      const unknown = unknownRaw; // Ingen standardverdi: tomt felt skal blokkere, ikke fylles stille.
+      const twClass = document.getElementById("tw-class").value;
+      const verified = document.getElementById("tw-verified").value.trim() || "Ikke angitt";
+      const failure = document.getElementById("tw-failure").value.trim() || "Ikke angitt";
+      const timeLeft = document.getElementById("tw-time").value.trim() || "Ikke angitt";
+      const decision = document.getElementById("tw-decision").value;
       const out = document.getElementById("permit-output");
       const copyBtn = document.getElementById("btn-copy-receipt");
 
-      if (fallback && !ack) {
+      const missing = [];
+      if (!twAck) missing.push("erkjennelse av usikkerhetstilstanden");
+      if (fallback && !ack) missing.push("erkjennelse av ruteavviket (fallback er aktiv)");
+      if (!unknownRaw) missing.push("gjenværende usikkerhet (feltet kan ikke stå tomt; klassifiser det i stedet)");
+      if (missing.length) {
         out.className = "box-danger";
-        out.innerHTML = '<div class="status blocked">BLOKKERT: Krever eksplisitt erkjennelse av ruteavvik og usikkerhet</div><p class="small" style="margin:0.4em 0 0;">Ingen handling slippes i drift fordi modellruten falt tilbake til reserve uten godkjenners erkjennelse.</p>';
+        out.innerHTML = '<div class="status blocked">BLOKKERT: Mangler ' + missing.join("; ") + '</div><p class="small" style="margin:0.4em 0 0;">Godkjenning uten eksplisitt erkjennelse er stempling. TIMEWISE-porten er obligatorisk, med og uten fallback.</p>';
         copyBtn.style.display = "none";
         return;
       }
 
       const route = fallback ? "reserve-eu-north-1 (FALLBACK ERKENT)" : "primary-eu-north-1";
-      const payload = JSON.stringify({ scenario, param, route, timewise: { rev, wait, unknown }, ts: new Date().toISOString() });
-      const hash = (await sha256Hex(payload)).slice(0, 16);
+      const payload = JSON.stringify({ scenario, param, route, timewise: { rev, wait, unknown, klass: twClass, verified, failure, timeLeft, decision }, ts: new Date().toISOString() });
+      const fullHash = await sha256Hex(payload);
+      if (!fullHash) {
+        out.className = "box-danger";
+        out.innerHTML = '<div class="status blocked">STOPPET: SHA-256 (Web Crypto) er ikke tilgjengelig i denne nettleseren</div><p class="small" style="margin:0.4em 0 0;">Uten ekte SHA-256 genereres ingen kvittering. En erstatningshash som kaller seg SHA-256 ville vært forfalskning.</p>';
+        copyBtn.style.display = "none";
+        return;
+      }
+      const hash = fullHash.slice(0, 16);
       lastReceiptText = [
         `REHT-KVITTERING #${hash}`,
+        `Type: SIMULERT DEMO-KVITTERING (lokal SHA-256-digest, ingen målsystemsignatur)`,
         `Scenario: ${scenario} | Parameter: ${param}`,
         `Rute: ${route}`,
         `TIMEWISE: ${rev} | Ventekostnad: ${wait}`,
-        `Ukjent (siste 5 %): ${unknown}`
+        `Verifisert: ${verified}`,
+        `Usikkerhet (${twClass}): ${unknown}`,
+        `Mulig feilmodus: ${failure}`,
+        `Beslutningstid igjen: ${timeLeft}`,
+        `Beslutning: ${decision}`
       ].join("\n");
-      out.className = "box-ok";
-      out.innerHTML = `<div class="status ok">GODKJENT OG SIGNERT (inkl. usikkerhetstilstand)</div><pre>${lastReceiptText}\nSHA-256: ${hash}...</pre>`;
+      if (decision !== "ACT") {
+        out.className = "box";
+        out.innerHTML = `<div class="status">BESLUTNING REGISTRERT: ${decision} (ingen utførelse)</div><p class="small" style="margin:0.4em 0;">Usikkerhetstilstanden gjorde at operatøren valgte ${decision} fremfor å handle. Beslutningen er låst i kvitteringen under; ingen handling er sluppet i drift.</p><pre>${lastReceiptText}\nSHA-256: ${hash}...</pre>`;
+      } else {
+        out.className = "box-ok";
+        out.innerHTML = `<div class="status ok">GODKJENT OG SIGNERT (inkl. usikkerhetstilstand)</div><pre>${lastReceiptText}\nSHA-256: ${hash}...</pre>`;
+      }
       copyBtn.style.display = "inline-block";
+      receiptLive = true;
     });
 
     document.getElementById("btn-copy-receipt").addEventListener("click", () => {
@@ -397,6 +494,10 @@
     });
 
     document.querySelectorAll(".scope-cb").forEach(cb => cb.addEventListener("change", updateOrderSummary));
+    ["tw-verified","tw-unknown","tw-class","tw-failure","tw-reversibel","tw-wait","tw-time"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.addEventListener("input", updateOrderSummary); el.addEventListener("change", updateOrderSummary); }
+    });
     document.getElementById("btn-copy-order").addEventListener("click", () => {
       copyText(document.getElementById("order-summary").textContent, document.getElementById("order-copy-status"));
     });
