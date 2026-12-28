@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>REHT: Interaktiv tilbudsprotokoll for industri og beredskap</title>
+  <title>REHT + TIMEWISE: Interaktiv tilbudsprotokoll for industri og beredskap</title>
   <meta property="og:type" content="website">
-  <meta property="og:title" content="REHT: Interaktiv tilbudsprotokoll for industri og beredskap">
-  <meta property="og:description" content="Test mekanisk godkjenning med permit og SHA-256-kvittering rett i nettleseren, eller la din egen AI stressteste opplegget på 15 sekunder.">
+  <meta property="og:title" content="REHT + TIMEWISE: Interaktiv tilbudsprotokoll">
+  <meta property="og:description" content="Systematisert usikkerhet før beslutning (TIMEWISE) og mekanisk godkjenning med SHA-256-kvittering (REHT).">
   <meta property="og:url" content="https://reht.dev/protokoll">
   <meta property="og:image" content="https://reht.dev/assets/reht-protokoll-preview.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -42,6 +42,7 @@
     .status { font-weight: bold; }
     .status.blocked { color: var(--danger); }
     .status.ok { color: var(--ok); }
+    .subhead { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.82em; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 0.9em 0 0.2em; font-weight: bold; }
     @media (max-width: 600px) { body { margin: 1em auto; } }
   </style>
 </head>
@@ -49,11 +50,11 @@
 
   <header>
     <h1>REHT: Samlet tilbudsprotokoll for industri og beredskap</h1>
-    <p class="meta mono">ID: REHT-PROTO-2026-IB &nbsp;|&nbsp; Versjon: 1.7 &nbsp;|&nbsp; Dato: 28. desember 2026 &nbsp;|&nbsp; <a href="/protokoll/llms.txt">llms.txt (for AI-agenter)</a></p>
+    <p class="meta mono">ID: REHT-PROTO-2026-IB &nbsp;|&nbsp; Versjon: 1.8 (+TIMEWISE) &nbsp;|&nbsp; Dato: 28. desember 2026 &nbsp;|&nbsp; <a href="/protokoll/llms.txt">llms.txt</a></p>
     <p id="personal-banner" class="small" style="display:none;"></p>
     <nav class="toc">
       <a href="#ai-sjekk">0. La AI-en sjekke</a>
-      <a href="#permit">1. Permit &amp; kvittering</a>
+      <a href="#permit">1. Permit &amp; TIMEWISE</a>
       <a href="#creating">2. Creating</a>
       <a href="#trappen">3. Trappen (1–4)</a>
       <a href="#innvendinger">4. Innvendinger</a>
@@ -63,7 +64,7 @@
 
   <section id="ai-sjekk" class="box">
     <h2 style="margin-top:0; border:none;">0. Dårlig tid? La din egen AI stressteste dette på 15 sekunder</h2>
-    <p class="small">Velg rolle, kopier ferdig prompt sammen med hele protokollen, og lim den rett inn i din egen ChatGPT, Claude eller Gemini.</p>
+    <p class="small">Velg rolle, kopier ferdig prompt sammen med hele protokollen (inkl. TIMEWISE-laget), og lim den rett inn i din egen ChatGPT, Claude eller Gemini.</p>
     <div class="row">
       <div style="flex:1; min-width:220px;">
         <select id="ai-role" aria-label="Velg rolle">
@@ -83,10 +84,11 @@
   </section>
 
   <section id="permit">
-    <h2>1. Permit og signert kvittering (live feil-modus)</h2>
-    <p>I industri og beredskap er ikke hovedproblemet å generere kode raskt. Problemet er godkjenninger uten binding. Under starter simuleringen med en <strong>aktiv blokkering</strong> (ruteavvik/fallback) for å vise hva som skjer når styringen faktisk virker.</p>
+    <h2>1. Permit, TIMEWISE-usikkerhet og signert kvittering</h2>
+    <p>Et tall som «95 % sikker» sier ingenting om hva vi ikke vet eller hva en feil koster. Her låser <strong>REHT</strong> utførelsen (modellrute og hash), mens <strong>TIMEWISE</strong> synliggjør usikkerhetstilstanden før du får godkjenne. <em>Merk: TIMEWISEs EVSI-motor er forskningsimplementert, ikke operativt kvalifisert.</em></p>
 
     <div class="box">
+      <div class="subhead" style="margin-top:0;">REHT: Objekt og modellrute</div>
       <div class="row">
         <div style="flex:1; min-width:200px;">
           <label class="small" for="scenario-select">Scenario</label>
@@ -102,11 +104,38 @@
         </div>
       </div>
 
+      <div class="subhead">TIMEWISE: Usikkerhetstilstand før handling</div>
+      <div class="row">
+        <div style="flex:1; min-width:180px;">
+          <label class="small" for="tw-reversibel">Reversibilitet</label>
+          <select id="tw-reversibel">
+            <option value="Reversibel (kan rulles tilbake)">Reversibel (kan rulles tilbake)</option>
+            <option value="Delvis irreversibel">Delvis irreversibel</option>
+            <option value="Irreversibel (høy feilkostnad)">Irreversibel (høy feilkostnad)</option>
+          </select>
+        </div>
+        <div style="flex:1; min-width:180px;">
+          <label class="small" for="tw-wait">Kostnad ved å vente</label>
+          <select id="tw-wait">
+            <option value="Lav (tid til mer info)">Lav (tid til mer info)</option>
+            <option value="Moderat (økende friksjon)">Moderat (økende friksjon)</option>
+            <option value="Høy (må beslutte nå)">Høy (må beslutte nå)</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div style="flex:1; min-width:240px;">
+          <label class="small" for="tw-unknown">Hva vet vi fortsatt ikke? (de siste 5 %)</label>
+          <input type="text" id="tw-unknown" value="Reserveaggregatets faktiske lastkapasitet ved kaldstart">
+        </div>
+      </div>
+
+      <div class="subhead">Godkjenningslås</div>
       <div class="row">
         <label class="inline"><input type="checkbox" id="fallback-toggle" checked> Simuler fallback (modellrute endret til reserve)</label>
       </div>
       <div class="row" id="ack-row">
-        <label class="inline"><input type="checkbox" id="ack-toggle"> Jeg erkjenner ruteavviket og godkjenner fortsatt under denne tilstanden</label>
+        <label class="inline"><input type="checkbox" id="ack-toggle"> Jeg erkjenner ruteavviket og aksepterer angitt usikkerhetstilstand</label>
       </div>
 
       <div class="row">
@@ -115,7 +144,7 @@
       </div>
 
       <div id="permit-output" class="box-danger">
-        <div class="status blocked">BLOKKERT: Krever eksplisitt erkjennelse av ruteavvik</div>
+        <div class="status blocked">BLOKKERT: Krever eksplisitt erkjennelse av ruteavvik og usikkerhet</div>
         <p class="small" style="margin:0.4em 0 0;">Ingen handling slippes i drift fordi modellruten falt tilbake til reserve uten godkjenners erkjennelse.</p>
       </div>
     </div>
@@ -179,7 +208,7 @@
       <div class="row">
         <label class="inline"><input type="checkbox" class="scope-cb" value="Kartlegging av eksisterende prosess og baseline" checked> Baseline og kostnadskart</label>
         <label class="inline"><input type="checkbox" class="scope-cb" value="Strengt skille mellom verktøy og driftsdata" checked> Dataskille / lokal kjøring</label>
-        <label class="inline"><input type="checkbox" class="scope-cb" value="Krav til permit og uavhengig kvittering" checked> Permit &amp; revisjonsbevis</label>
+        <label class="inline"><input type="checkbox" class="scope-cb" value="Krav til permit, TIMEWISE-usikkerhet og uavhengig kvittering" checked> Permit &amp; revisjonsbevis</label>
       </div>
       <pre id="order-summary"></pre>
       <div class="row">
@@ -219,7 +248,7 @@
     <p class="small">Betalt bruk under REHTs lisens- og pilotvilkår. Ingen IP overføres; kundens domenekunnskap forblir kundens. Alt spesifikt for kunden brukes aldri for noen andre.</p>
     <div class="box">
       <h3 style="margin-top:0;">4 linjer for intern videresending</h3>
-      <pre id="forward-text">Her er en kjørende tilbudsprotokoll fra REHT for industri og beredskap (ikke PDF). Du kan teste godkjenningslåsen direkte, eller klikke én knapp øverst for å la din egen AI stressteste opplegget på 15 sekunder. Første steg er en to ukers kvalifiseringssprint til EUR 2 500 uten byggeløfte. Lenke: https://reht.dev/protokoll</pre>
+      <pre id="forward-text">Her er en kjørende tilbudsprotokoll fra REHT for industri og beredskap (v1.8 med TIMEWISE). Du kan teste både godkjenningslåsen og usikkerhetsregistreringen direkte, eller la din egen AI stressteste opplegget på 15 sekunder. Første steg er en to ukers kvalifiseringssprint til EUR 2 500 uten byggeløfte. Lenke: https://reht.dev/protokoll</pre>
       <button id="btn-copy-forward">Kopier videresendingstekst</button>
       <span id="forward-status" class="small"></span>
     </div>
@@ -227,16 +256,16 @@
 
   <script>
     const ROLE_PROMPTS = {
-      generell: "Gjør en nøktern, kritisk og uavhengig vurdering på maks 150 ord:\n1. Hva er det faktiske problemet de løser, og skiller de seg reelt fra vanlige AI-konsulenter?\n2. Hva er de to største risikoene eller ubesvarte spørsmålene?\n3. Gi meg tre skarpe kontrollspørsmål før jeg vurderer en kvalifiseringssprint til EUR 2 500.",
-      beredskap: "Du er rådgiver for en beredskapssjef. Vurder protokollen på maks 150 ord:\n1. Treffer permit- og kvitteringsmodellen våre faktiske behov ved øvelser og krisehåndtering?\n2. Hvor ligger de to største praktiske risikoene for oss?\n3. Hvilke tre spørsmål bør jeg stille før vi bruker tid på en to ukers sprint?",
-      sikkerhet: "Du er rådgiver for en IT- og sikkerhetssjef. Vurder protokollen på maks 150 ord:\n1. Holder skillet mellom syntetiske utviklingsdata, lokal kjøring og uavhengig kvittering mål?\n2. Hva er de to største hullene eller uklarhetene i sikkerhets- og revisjonsmodellen?\n3. Gi meg tre tekniske kontrollspørsmål jeg må få svar på.",
-      ledelse: "Du er rådgiver for en daglig leder. Vurder protokollen på maks 150 ord:\n1. Gir en kvalifiseringssprint til EUR 2 500 uten byggeløfte god nok risikostyring?\n2. Hva er de to største kommersielle eller organisatoriske risikoene?\n3. Hvilke tre spørsmål bør jeg stille for å avgjøre om dette er verdt to uker?"
+      generell: "Gjør en nøktern, kritisk og uavhengig vurdering på maks 150 ord:\n1. Hva er det faktiske problemet REHT og TIMEWISE løser sammen?\n2. Hva er de to største risikoene eller ubesvarte spørsmålene?\n3. Gi meg tre skarpe kontrollspørsmål før jeg vurderer en kvalifiseringssprint til EUR 2 500.",
+      beredskap: "Du er rådgiver for en beredskapssjef. Vurder protokollen på maks 150 ord:\n1. Treffer kombinasjonen av TIMEWISE (usikkerhet) og REHT (permit/kvittering) våre behov i krise og øvelse?\n2. Hvor ligger de to største praktiske risikoene?\n3. Hvilke tre spørsmål bør jeg stille før en to ukers sprint?",
+      sikkerhet: "Du er rådgiver for en IT- og sikkerhetssjef. Vurder protokollen på maks 150 ord:\n1. Holder skillet mellom syntetiske data, lokal kjøring og uavhengig kvittering mål?\n2. Hva er de to største hullene i sikkerhets- og revisjonsmodellen?\n3. Gi meg tre tekniske kontrollspørsmål.",
+      ledelse: "Du er rådgiver for en daglig leder. Vurder protokollen på maks 150 ord:\n1. Gir en kvalifiseringssprint til EUR 2 500 uten byggeløfte god risikostyring?\n2. Hva er de to største kommersielle risikoene?\n3. Hvilke tre spørsmål bør avgjøre om vi tester dette i to uker?"
     };
 
     const SCENARIO_DEFAULTS = {
-      strom: "Maks last 450 kW / sone A",
-      flaskehals: "Taktgrense 18 enheter/time / linje 2",
-      skift: "Overtidstak 12 timer/uke / vaktlag B"
+      strom: { param: "Maks last 450 kW / sone A", unknown: "Reserveaggregatets faktiske lastkapasitet ved kaldstart" },
+      flaskehals: { param: "Taktgrense 18 enheter/time / linje 2", unknown: "Slitasjegrad på mateventil før neste planlagte stans" },
+      skift: { param: "Overtidstak 12 timer/uke / vaktlag B", unknown: "Faktisk sykefravær ved kommende værskifte" }
     };
 
     let currentSketch = "";
@@ -261,8 +290,9 @@
 
     function getFullProtocolText() {
       return [
-        "REHT Research Group — Tilbudsprotokoll (REHT-PROTO-2026-IB, v1.7)",
-        "Kjerne: Verifisert styring, permit og uavhengig kvittering for industri og beredskap.",
+        "REHT Research Group — Tilbudsprotokoll (REHT-PROTO-2026-IB, v1.8 + TIMEWISE)",
+        "Kjerne: TIMEWISE systematiserer usikkerhet før beslutning (reversibilitet, ukjent risiko, kostnad ved å vente). REHT låser utførelsen mekanisk (permit, modellrute, SHA-256-kvittering).",
+        "Status: TIMEWISEs EVSI-motor er forskningsimplementert, ikke operativt kvalifisert.",
         "Trinn 1: Kvalifiseringssprint (2 uker, EUR 2 500 fast, krediteres mot pilot, bygger ingenting).",
         "Trinn 2: Full pilot (operativ artefakt, isolert fra styringssystemer, prises etter baseline).",
         "Trinn 3: Verifisert kompetanse som tjeneste (kunden eier regler, ingen IP overføres).",
@@ -297,7 +327,9 @@
     });
 
     document.getElementById("scenario-select").addEventListener("change", e => {
-      document.getElementById("param-input").value = SCENARIO_DEFAULTS[e.target.value];
+      const d = SCENARIO_DEFAULTS[e.target.value];
+      document.getElementById("param-input").value = d.param;
+      document.getElementById("tw-unknown").value = d.unknown;
     });
 
     document.getElementById("fallback-toggle").addEventListener("change", e => {
@@ -310,22 +342,31 @@
       const ack = document.getElementById("ack-toggle").checked;
       const scenario = document.getElementById("scenario-select").value;
       const param = document.getElementById("param-input").value.trim();
+      const rev = document.getElementById("tw-reversibel").value;
+      const wait = document.getElementById("tw-wait").value;
+      const unknown = document.getElementById("tw-unknown").value.trim() || "Ikke angitt";
       const out = document.getElementById("permit-output");
       const copyBtn = document.getElementById("btn-copy-receipt");
 
       if (fallback && !ack) {
         out.className = "box-danger";
-        out.innerHTML = '<div class="status blocked">BLOKKERT: Krever eksplisitt erkjennelse av ruteavvik</div><p class="small" style="margin:0.4em 0 0;">Ingen handling slippes i drift fordi modellruten falt tilbake til reserve uten godkjenners erkjennelse.</p>';
+        out.innerHTML = '<div class="status blocked">BLOKKERT: Krever eksplisitt erkjennelse av ruteavvik og usikkerhet</div><p class="small" style="margin:0.4em 0 0;">Ingen handling slippes i drift fordi modellruten falt tilbake til reserve uten godkjenners erkjennelse.</p>';
         copyBtn.style.display = "none";
         return;
       }
 
       const route = fallback ? "reserve-eu-north-1 (FALLBACK ERKENT)" : "primary-eu-north-1";
-      const payload = JSON.stringify({ scenario, param, route, ts: new Date().toISOString() });
+      const payload = JSON.stringify({ scenario, param, route, timewise: { rev, wait, unknown }, ts: new Date().toISOString() });
       const hash = (await sha256Hex(payload)).slice(0, 16);
-      lastReceiptText = `REHT-KVITTERING #${hash} | Scenario: ${scenario} | Parameter: ${param} | Rute: ${route}`;
+      lastReceiptText = [
+        `REHT-KVITTERING #${hash}`,
+        `Scenario: ${scenario} | Parameter: ${param}`,
+        `Rute: ${route}`,
+        `TIMEWISE: ${rev} | Ventekostnad: ${wait}`,
+        `Ukjent (siste 5 %): ${unknown}`
+      ].join("\n");
       out.className = "box-ok";
-      out.innerHTML = `<div class="status ok">GODKJENT OG SIGNERT</div><pre>${lastReceiptText}\nSHA-256: ${hash}...</pre>`;
+      out.innerHTML = `<div class="status ok">GODKJENT OG SIGNERT (inkl. usikkerhetstilstand)</div><pre>${lastReceiptText}\nSHA-256: ${hash}...</pre>`;
       copyBtn.style.display = "inline-block";
     });
 
@@ -363,7 +404,7 @@
       copyText(document.getElementById("forward-text").textContent, document.getElementById("forward-status"));
     });
 
-    // Støtte for URL-parametere (?role=beredskap&c=vesoma)
+    // URL-parametere (?role=beredskap&c=vesoma)
     const params = new URLSearchParams(window.location.search);
     const roleParam = params.get("role");
     if (roleParam && ROLE_PROMPTS[roleParam]) {
