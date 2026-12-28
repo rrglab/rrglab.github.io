@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>REHT: Interaktiv tilbudsprotokoll for industri og beredskap</title>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="REHT: Interaktiv tilbudsprotokoll for industri og beredskap">
+  <meta property="og:description" content="Test mekanisk godkjenning med permit og SHA-256-kvittering rett i nettleseren, eller la din egen AI stressteste opplegget på 15 sekunder.">
+  <meta property="og:url" content="https://reht.dev/protokoll">
+  <meta property="og:image" content="https://reht.dev/assets/reht-protokoll-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    :root { --bg: #ffffff; --fg: #111111; --muted: #555555; --border: #bbbbbb; --accent: #0000ee; --danger: #a40000; --ok: #0a5c0a; --panel: #f7f7f5; }
+    * { box-sizing: border-box; }
+    body { font-family: Georgia, serif; color: var(--fg); background: var(--bg); max-width: 760px; margin: 2em auto; padding: 0 1em 4em; line-height: 1.45; }
+    h1 { font-size: 1.55em; line-height: 1.2; margin-bottom: 0.25em; }
+    h2 { font-size: 1.2em; margin-top: 2em; border-bottom: 1px solid var(--border); padding-bottom: 0.2em; }
+    h3 { font-size: 1.02em; margin-top: 1.2em; }
+    a { color: var(--accent); text-decoration: underline; }
+    code, pre, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; }
+    .meta { color: var(--muted); font-size: 0.92em; margin-top: 0; }
+    .box { border: 1px solid var(--border); background: var(--panel); padding: 0.9em 1em; margin: 1em 0; }
+    .box-danger { border: 2px solid var(--danger); background: #fff6f6; padding: 0.9em 1em; margin: 1em 0; }
+    .box-ok { border: 2px solid var(--ok); background: #f3fbf3; padding: 0.9em 1em; margin: 1em 0; }
+    .row { display: flex; flex-wrap: wrap; gap: 0.6em; align-items: center; margin: 0.6em 0; }
+    button, .btn { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.9em; padding: 0.45em 0.8em; border: 1px solid #333; background: #fff; color: #111; cursor: pointer; text-decoration: none; display: inline-block; }
+    button:hover, .btn:hover { background: #eee; }
+    button.primary { background: #111; color: #fff; }
+    button.primary:hover { background: #333; }
+    select, input[type="text"], textarea { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.92em; padding: 0.35em 0.5em; border: 1px solid #777; background: #fff; width: 100%; }
+    label.inline { display: inline-flex; align-items: center; gap: 0.4em; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.92em; }
+    table { border-collapse: collapse; width: 100%; margin: 1em 0; font-size: 0.94em; }
+    th, td { border: 1px solid var(--border); padding: 0.45em 0.6em; text-align: left; vertical-align: top; }
+    th { background: var(--panel); }
+    details { border: 1px solid var(--border); padding: 0.5em 0.8em; margin: 0.5em 0; }
+    summary { cursor: pointer; font-weight: bold; }
+    pre { white-space: pre-wrap; word-break: break-word; background: #fff; border: 1px solid var(--border); padding: 0.6em; margin: 0.5em 0; }
+    .small { font-size: 0.86em; color: var(--muted); }
+    .toc { font-size: 0.9em; margin: 1em 0; }
+    .toc a { margin-right: 0.9em; }
+    .status { font-weight: bold; }
+    .status.blocked { color: var(--danger); }
+    .status.ok { color: var(--ok); }
+    @media (max-width: 600px) { body { margin: 1em auto; } }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>REHT: Samlet tilbudsprotokoll for industri og beredskap</h1>
+    <p class="meta mono">ID: REHT-PROTO-2026-IB &nbsp;|&nbsp; Versjon: 1.7 &nbsp;|&nbsp; Dato: 28. desember 2026 &nbsp;|&nbsp; <a href="/protokoll/llms.txt">llms.txt (for AI-agenter)</a></p>
+    <p id="personal-banner" class="small" style="display:none;"></p>
+    <nav class="toc">
+      <a href="#ai-sjekk">0. La AI-en sjekke</a>
+      <a href="#permit">1. Permit &amp; kvittering</a>
+      <a href="#creating">2. Creating</a>
+      <a href="#trappen">3. Trappen (1–4)</a>
+      <a href="#innvendinger">4. Innvendinger</a>
+      <a href="#retur">5. Retur &amp; videresending</a>
+    </nav>
+  </header>
+
+  <section id="ai-sjekk" class="box">
+    <h2 style="margin-top:0; border:none;">0. Dårlig tid? La din egen AI stressteste dette på 15 sekunder</h2>
+    <p class="small">Velg rolle, kopier ferdig prompt sammen med hele protokollen, og lim den rett inn i din egen ChatGPT, Claude eller Gemini.</p>
+    <div class="row">
+      <div style="flex:1; min-width:220px;">
+        <select id="ai-role" aria-label="Velg rolle">
+          <option value="generell">Generell kritisk vurdering</option>
+          <option value="beredskap">Beredskapssjef</option>
+          <option value="sikkerhet">IT- og sikkerhetssjef</option>
+          <option value="ledelse">Daglig leder / økonomi</option>
+        </select>
+      </div>
+      <button class="primary" id="btn-copy-ai">Kopier prompt + hele protokollen</button>
+      <span id="ai-copy-status" class="small"></span>
+    </div>
+    <details>
+      <summary>Vis prompten som kopieres</summary>
+      <pre id="ai-prompt-preview"></pre>
+    </details>
+  </section>
+
+  <section id="permit">
+    <h2>1. Permit og signert kvittering (live feil-modus)</h2>
+    <p>I industri og beredskap er ikke hovedproblemet å generere kode raskt. Problemet er godkjenninger uten binding. Under starter simuleringen med en <strong>aktiv blokkering</strong> (ruteavvik/fallback) for å vise hva som skjer når styringen faktisk virker.</p>
+
+    <div class="box">
+      <div class="row">
+        <div style="flex:1; min-width:200px;">
+          <label class="small" for="scenario-select">Scenario</label>
+          <select id="scenario-select">
+            <option value="strom">Beredskap: Bortfall av strøm (prioritering)</option>
+            <option value="flaskehals">Industri: Flaskehals i produksjonslinje</option>
+            <option value="skift">Drift: Skiftplan og overtidstak</option>
+          </select>
+        </div>
+        <div style="flex:1; min-width:180px;">
+          <label class="small" for="param-input">Styreparameter</label>
+          <input type="text" id="param-input" value="Maks last 450 kW / sone A">
+        </div>
+      </div>
+
+      <div class="row">
+        <label class="inline"><input type="checkbox" id="fallback-toggle" checked> Simuler fallback (modellrute endret til reserve)</label>
+      </div>
+      <div class="row" id="ack-row">
+        <label class="inline"><input type="checkbox" id="ack-toggle"> Jeg erkjenner ruteavviket og godkjenner fortsatt under denne tilstanden</label>
+      </div>
+
+      <div class="row">
+        <button class="primary" id="btn-approve">Forsøk godkjenning</button>
+        <button id="btn-copy-receipt" style="display:none;">Kopier kvittering til Teams/Slack</button>
+      </div>
+
+      <div id="permit-output" class="box-danger">
+        <div class="status blocked">BLOKKERT: Krever eksplisitt erkjennelse av ruteavvik</div>
+        <p class="small" style="margin:0.4em 0 0;">Ingen handling slippes i drift fordi modellruten falt tilbake til reserve uten godkjenners erkjennelse.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="creating">
+    <h2>2. Creating: Fra idé til verifisert artefakt</h2>
+    <p>Mekanisk kontroll handler ikke om å bremse alt, men om å frigjøre skaperkraft. Lag en enkel artefakt-skisse for ditt eget miljø og ta den rett inn i bestillingsgrunnlaget for Trinn 1.</p>
+    <div class="box">
+      <div class="row">
+        <div style="flex:1; min-width:180px;">
+          <label class="small" for="create-domain">Domene</label>
+          <input type="text" id="create-domain" value="Beredskap og drift">
+        </div>
+        <div style="flex:2; min-width:240px;">
+          <label class="small" for="create-problem">Navngitt problem</label>
+          <input type="text" id="create-problem" value="Manuell omfordeling ved strømbortfall tar for lang tid">
+        </div>
+      </div>
+      <div class="row">
+        <button id="btn-build-sketch">Generer artefakt-skisse</button>
+        <button id="btn-add-sketch" class="primary">Legg skissen inn i Trinn 1-grunnlaget</button>
+        <span id="sketch-status" class="small"></span>
+      </div>
+      <pre id="sketch-output" style="display:none;"></pre>
+    </div>
+  </section>
+
+  <section id="trappen">
+    <h2>3. Trappen: Kvalifisering før bygging</h2>
+    <table>
+      <thead>
+        <tr><th>Trinn</th><th>Innhold</th><th>Pris og vilkår</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. Kvalifiseringssprint</strong></td>
+          <td>To uker. Kartlegging av ett navngitt problem og baseline før arbeidet: referansekostnad, kvalitet og hvor erfaringen tar veien nå. Bygger ingenting.</td>
+          <td>EUR 2 500 fast. Krediteres i sin helhet mot en full pilot.</td>
+        </tr>
+        <tr>
+          <td><strong>2. Full pilot</strong></td>
+          <td>Konkret nettleserbasert verktøy eller interaktiv simulator mot flaskehalsen sprinten kartla. Starter isolert fra styringssystemene.</td>
+          <td>Prises på grunnlag av sprintens baseline.</td>
+        </tr>
+        <tr>
+          <td><strong>3. Verifisert kompetanse</strong></td>
+          <td>Løpende avtale der design, domenekunnskap, regelsett og testmetoder bevares og versjoneres uavhengig av modell.</td>
+          <td>Løpende lisens. Kunden eier sine regler; ingen IP overføres.</td>
+        </tr>
+        <tr>
+          <td><strong>4. Kontrollrommet</strong></td>
+          <td>Metode og sikkerhetsgjerde for større aktører som vil frembringe og kvalitetssikre egne småverktøy internt.</td>
+          <td>Avtales per aktør, bygger på trinn 3 der det finnes.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="box">
+      <h3 style="margin-top:0;">Bygg et kort bestillingsgrunnlag (Trinn 1)</h3>
+      <div class="row">
+        <label class="inline"><input type="checkbox" class="scope-cb" value="Kartlegging av eksisterende prosess og baseline" checked> Baseline og kostnadskart</label>
+        <label class="inline"><input type="checkbox" class="scope-cb" value="Strengt skille mellom verktøy og driftsdata" checked> Dataskille / lokal kjøring</label>
+        <label class="inline"><input type="checkbox" class="scope-cb" value="Krav til permit og uavhengig kvittering" checked> Permit &amp; revisjonsbevis</label>
+      </div>
+      <pre id="order-summary"></pre>
+      <div class="row">
+        <button id="btn-copy-order">Kopier bestillingsgrunnlag</button>
+        <a id="mailto-return" class="btn primary" href="#">Send dette tilbake på epost (1 klikk)</a>
+        <span id="order-copy-status" class="small"></span>
+      </div>
+    </div>
+  </section>
+
+  <section id="innvendinger">
+    <h2>4. De fem vanligste innvendingene</h2>
+    <details>
+      <summary>«Dette skaper ny skygge-IT og ukontrollert kode.»</summary>
+      <p>Alle artefakter bygges med dokumentasjon, standardisert struktur og full versjonskontroll før bruk, bundet til permit og kvittering med definerte eiere og regler for levetid.</p>
+    </details>
+    <details>
+      <summary>«Hva skjer med sikkerheten og sensitiv data?»</summary>
+      <p>Logikk og struktur utvikles på abstraherte eller syntetiske data. Det ferdige verktøyet kjøres lokalt i eget miljø eller lukket sone. Der begrenset data inngår, rutes den kun regionalt under databehandleravtale.</p>
+    </details>
+    <details>
+      <summary>«Generert kode har skjulte feil og er ikke stabil nok.»</summary>
+      <p>Førstegenereringen er bare utkastet. Kjerneleveransen er testmetodene, sikkerhetsgjerdene og den faglige verifikasjonen med kvitteringer. For kritiske miljøer starter verktøyene isolert fra styringssystemene.</p>
+    </details>
+    <details>
+      <summary>«Vi vil ikke binde oss til én AI-leverandør.»</summary>
+      <p>Domenekunnskap, regler og testkrav lagres i et eget strukturert format som kunden eier. Koden kan regenereres eller oppgraderes med nye modeller uten at det opparbeidede går tapt.</p>
+    </details>
+    <details>
+      <summary>«Vi har ikke tid til enda et IT-prosjekt.»</summary>
+      <p>Derfor starter trappen med en to ukers kvalifiseringssprint mot ett navngitt problem og minimal IT-involvering. Integrasjon blir først aktuelt når verdien er dokumentert.</p>
+    </details>
+  </section>
+
+  <section id="retur">
+    <h2>5. Vilkår og intern videresending</h2>
+    <p class="small">Betalt bruk under REHTs lisens- og pilotvilkår. Ingen IP overføres; kundens domenekunnskap forblir kundens. Alt spesifikt for kunden brukes aldri for noen andre.</p>
+    <div class="box">
+      <h3 style="margin-top:0;">4 linjer for intern videresending</h3>
+      <pre id="forward-text">Her er en kjørende tilbudsprotokoll fra REHT for industri og beredskap (ikke PDF). Du kan teste godkjenningslåsen direkte, eller klikke én knapp øverst for å la din egen AI stressteste opplegget på 15 sekunder. Første steg er en to ukers kvalifiseringssprint til EUR 2 500 uten byggeløfte. Lenke: https://reht.dev/protokoll</pre>
+      <button id="btn-copy-forward">Kopier videresendingstekst</button>
+      <span id="forward-status" class="small"></span>
+    </div>
+  </section>
+
+  <script>
+    const ROLE_PROMPTS = {
+      generell: "Gjør en nøktern, kritisk og uavhengig vurdering på maks 150 ord:\n1. Hva er det faktiske problemet de løser, og skiller de seg reelt fra vanlige AI-konsulenter?\n2. Hva er de to største risikoene eller ubesvarte spørsmålene?\n3. Gi meg tre skarpe kontrollspørsmål før jeg vurderer en kvalifiseringssprint til EUR 2 500.",
+      beredskap: "Du er rådgiver for en beredskapssjef. Vurder protokollen på maks 150 ord:\n1. Treffer permit- og kvitteringsmodellen våre faktiske behov ved øvelser og krisehåndtering?\n2. Hvor ligger de to største praktiske risikoene for oss?\n3. Hvilke tre spørsmål bør jeg stille før vi bruker tid på en to ukers sprint?",
+      sikkerhet: "Du er rådgiver for en IT- og sikkerhetssjef. Vurder protokollen på maks 150 ord:\n1. Holder skillet mellom syntetiske utviklingsdata, lokal kjøring og uavhengig kvittering mål?\n2. Hva er de to største hullene eller uklarhetene i sikkerhets- og revisjonsmodellen?\n3. Gi meg tre tekniske kontrollspørsmål jeg må få svar på.",
+      ledelse: "Du er rådgiver for en daglig leder. Vurder protokollen på maks 150 ord:\n1. Gir en kvalifiseringssprint til EUR 2 500 uten byggeløfte god nok risikostyring?\n2. Hva er de to største kommersielle eller organisatoriske risikoene?\n3. Hvilke tre spørsmål bør jeg stille for å avgjøre om dette er verdt to uker?"
+    };
+
+    const SCENARIO_DEFAULTS = {
+      strom: "Maks last 450 kW / sone A",
+      flaskehals: "Taktgrense 18 enheter/time / linje 2",
+      skift: "Overtidstak 12 timer/uke / vaktlag B"
+    };
+
+    let currentSketch = "";
+    let lastReceiptText = "";
+
+    async function sha256Hex(str) {
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24); }
+      return (h >>> 0).toString(16).padStart(8, "0").repeat(4);
+    }
+
+    function copyText(text, statusEl) {
+      navigator.clipboard.writeText(text).then(() => {
+        statusEl.textContent = "Kopiert.";
+        setTimeout(() => { statusEl.textContent = ""; }, 2000);
+      }).catch(() => { statusEl.textContent = "Kunne ikke kopiere automatisk."; });
+    }
+
+    function getFullProtocolText() {
+      return [
+        "REHT Research Group — Tilbudsprotokoll (REHT-PROTO-2026-IB, v1.7)",
+        "Kjerne: Verifisert styring, permit og uavhengig kvittering for industri og beredskap.",
+        "Trinn 1: Kvalifiseringssprint (2 uker, EUR 2 500 fast, krediteres mot pilot, bygger ingenting).",
+        "Trinn 2: Full pilot (operativ artefakt, isolert fra styringssystemer, prises etter baseline).",
+        "Trinn 3: Verifisert kompetanse som tjeneste (kunden eier regler, ingen IP overføres).",
+        "Trinn 4: Kontrollrommet for egenutvikling.",
+        "Vilkår: Syntetiske data i utvikling, lokal kjøring, regional ruting under databehandleravtale.",
+        currentSketch ? "\nKundens artefakt-skisse:\n" + currentSketch : ""
+      ].join("\n");
+    }
+
+    function updateAiPreview() {
+      const role = document.getElementById("ai-role").value;
+      document.getElementById("ai-prompt-preview").textContent = ROLE_PROMPTS[role] + "\n\n---\n" + getFullProtocolText();
+    }
+
+    function updateOrderSummary() {
+      const checks = Array.from(document.querySelectorAll(".scope-cb:checked")).map(el => "- " + el.value);
+      const text = [
+        "REHT Trinn 1 — Bestillingsgrunnlag (Kvalifiseringssprint, EUR 2 500)",
+        "Valgte fokusområder:",
+        ...checks,
+        currentSketch ? "\nVedlagt skisse fra Creating:\n" + currentSketch : ""
+      ].join("\n");
+      document.getElementById("order-summary").textContent = text;
+      const mail = "mailto:njaal@reht.dev?subject=" + encodeURIComponent("REHT Trinn 1 — Kvalifiseringssprint") + "&body=" + encodeURIComponent(text);
+      document.getElementById("mailto-return").href = mail;
+    }
+
+    document.getElementById("ai-role").addEventListener("change", updateAiPreview);
+    document.getElementById("btn-copy-ai").addEventListener("click", () => {
+      updateAiPreview();
+      copyText(document.getElementById("ai-prompt-preview").textContent, document.getElementById("ai-copy-status"));
+    });
+
+    document.getElementById("scenario-select").addEventListener("change", e => {
+      document.getElementById("param-input").value = SCENARIO_DEFAULTS[e.target.value];
+    });
+
+    document.getElementById("fallback-toggle").addEventListener("change", e => {
+      document.getElementById("ack-row").style.display = e.target.checked ? "flex" : "none";
+      if (!e.target.checked) document.getElementById("ack-toggle").checked = false;
+    });
+
+    document.getElementById("btn-approve").addEventListener("click", async () => {
+      const fallback = document.getElementById("fallback-toggle").checked;
+      const ack = document.getElementById("ack-toggle").checked;
+      const scenario = document.getElementById("scenario-select").value;
+      const param = document.getElementById("param-input").value.trim();
+      const out = document.getElementById("permit-output");
+      const copyBtn = document.getElementById("btn-copy-receipt");
+
+      if (fallback && !ack) {
+        out.className = "box-danger";
+        out.innerHTML = '<div class="status blocked">BLOKKERT: Krever eksplisitt erkjennelse av ruteavvik</div><p class="small" style="margin:0.4em 0 0;">Ingen handling slippes i drift fordi modellruten falt tilbake til reserve uten godkjenners erkjennelse.</p>';
+        copyBtn.style.display = "none";
+        return;
+      }
+
+      const route = fallback ? "reserve-eu-north-1 (FALLBACK ERKENT)" : "primary-eu-north-1";
+      const payload = JSON.stringify({ scenario, param, route, ts: new Date().toISOString() });
+      const hash = (await sha256Hex(payload)).slice(0, 16);
+      lastReceiptText = `REHT-KVITTERING #${hash} | Scenario: ${scenario} | Parameter: ${param} | Rute: ${route}`;
+      out.className = "box-ok";
+      out.innerHTML = `<div class="status ok">GODKJENT OG SIGNERT</div><pre>${lastReceiptText}\nSHA-256: ${hash}...</pre>`;
+      copyBtn.style.display = "inline-block";
+    });
+
+    document.getElementById("btn-copy-receipt").addEventListener("click", () => {
+      navigator.clipboard.writeText(lastReceiptText);
+      const b = document.getElementById("btn-copy-receipt");
+      b.textContent = "Kvittering kopiert";
+      setTimeout(() => { b.textContent = "Kopier kvittering til Teams/Slack"; }, 2000);
+    });
+
+    document.getElementById("btn-build-sketch").addEventListener("click", async () => {
+      const domain = document.getElementById("create-domain").value.trim() || "Uspesifisert";
+      const problem = document.getElementById("create-problem").value.trim() || "Uspesifisert";
+      const h = (await sha256Hex(domain + "|" + problem)).slice(0, 12);
+      currentSketch = `Domene: ${domain}\nProblem: ${problem}\nAvgrensning: Starter isolert som beslutningsstøtte\nSkisse-hash: ${h}`;
+      const el = document.getElementById("sketch-output");
+      el.style.display = "block";
+      el.textContent = currentSketch;
+      updateAiPreview();
+    });
+
+    document.getElementById("btn-add-sketch").addEventListener("click", () => {
+      if (!currentSketch) document.getElementById("btn-build-sketch").click();
+      setTimeout(() => {
+        updateOrderSummary();
+        document.getElementById("sketch-status").textContent = "Lagt til i Trinn 1-grunnlaget.";
+      }, 150);
+    });
+
+    document.querySelectorAll(".scope-cb").forEach(cb => cb.addEventListener("change", updateOrderSummary));
+    document.getElementById("btn-copy-order").addEventListener("click", () => {
+      copyText(document.getElementById("order-summary").textContent, document.getElementById("order-copy-status"));
+    });
+    document.getElementById("btn-copy-forward").addEventListener("click", () => {
+      copyText(document.getElementById("forward-text").textContent, document.getElementById("forward-status"));
+    });
+
+    // Støtte for URL-parametere (?role=beredskap&c=vesoma)
+    const params = new URLSearchParams(window.location.search);
+    const roleParam = params.get("role");
+    if (roleParam && ROLE_PROMPTS[roleParam]) {
+      document.getElementById("ai-role").value = roleParam;
+    }
+    const clientParam = params.get("c");
+    if (clientParam && clientParam.toLowerCase() === "vesoma") {
+      const banner = document.getElementById("personal-banner");
+      banner.style.display = "block";
+      banner.textContent = "Forhåndsutfylt visning for: Vesoma (beredskap og drift).";
+      document.getElementById("create-domain").value = "Beredskap og drift (Vesoma)";
+      document.getElementById("create-problem").value = "Dokumentert beslutningsstøtte og godkjenningslås ved driftsavvik";
+    }
+
+    updateAiPreview();
+    updateOrderSummary();
+  </script>
+</body>
+</html>

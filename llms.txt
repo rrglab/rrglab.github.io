@@ -1,0 +1,27 @@
+# REHT Research Group — Tilbudsprotokoll for industri og beredskap
+
+> Verifisert styring, mekanisk godkjenning og operative artefakter. Ingen rå AI-kode, ingen konsulenttimer, ingen binding til én modellleverandør.
+
+## Kjerneproblem
+Generert programvare uten styring er en sikkerhetsrisiko i industri og beredskap. Menneskelig godkjenning uten binding glir over i stempling der godkjenner bærer ansvaret uten hardt bevis på hvilken tilstand som ble godkjent og hva som endret seg etterpå.
+
+## Mekanisk differensiering
+- **Permit:** Hver handling bundet til eksakt objekt (commit og innholdshash), faktisk modellrute (inkl. fallback og fjernede parametere), og eksplisitt erkjennelse ved ruteavvik.
+- **Uavhengig kvittering:** Signert av målsystemets egen nøkkel med tilstand før og etter. Mellomlagslogger regnes ikke som bevis.
+- **Modelluavhengighet:** Domenekunnskap, regler og testkrav lagres i strukturert format som kunden eier.
+
+## Trappen (4 trinn)
+1. **Kvalifiseringssprint (2 uker, EUR 2 500 fast):** Kartlegging av ett navngitt problem og baseline. Krediteres i sin helhet mot full pilot. Bygger ingenting.
+2. **Full pilot (operativ artefakt):** Fungerende nettleserbasert verktøy eller interaktiv simulator mot kartlagt flaskehals. Prises ut fra sprintens baseline. Starter isolert fra styringssystemer.
+3. **Verifisert kompetanse som tjeneste:** Løpende rammeverk der design, domenekunnskap, regelsett og testmetoder bevares og versjoneres. Kunden eier sine regler; ingen IP overføres.
+4. **Kontrollrommet for egenutvikling:** Metode og sikkerhetsgjerde for større aktører med egne fagmiljøer.
+
+## Vilkår og sikkerhet
+- Utvikling av logikk gjøres på abstraherte eller syntetiske data.
+- Kjøres lokalt eller i lukket sone.
+- Regional ruting under databehandleravtale der begrenset data inngår.
+- Alt kundespesifikt brukes aldri for andre.
+
+## URL-parametere for skreddersydd visning
+- `?role=generell|beredskap|sikkerhet|ledelse` — forhåndsvelger rolle i AI-sjekken.
+- `?c=vesoma` — forhåndsutfyller bransjescenario og Creating-utkast.
